@@ -270,10 +270,41 @@ With several, choose by name."
   (insert "\\[  \\]")
   (backward-char 3))
 
+;; Run the src block at point and show its output in a side window instead of
+;; writing #+RESULTS: into the note.  "silent" is what stops the insertion;
+;; the block's output still comes back as the return value.  "silent" also
+;; echoes the result in the minibuffer, so inhibit-message hides that and the
+;; elapsed time is echoed instead.  Point moves to the output window; q closes
+;; it and returns.  On an error Org would pop up a second buffer for stderr
+;; (org-babel-eval-error-notify), so that is swapped for a capture and the
+;; traceback goes into the same side window after the output.
+(defun ud-org-babel-run-to-side ()
+  "Run the src block at point and show its output in a side window."
+  (interactive)
+  (let* ((start (float-time))
+         (err nil)
+         (out (cl-letf (((symbol-function 'org-babel-eval-error-notify)
+                         (lambda (_code stderr) (setq err stderr)))
+                        (inhibit-message t))
+                (org-babel-execute-src-block
+                 nil nil '((:results . "output silent")))))
+         (elapsed (- (float-time) start))
+         (buf (get-buffer-create "*Babel Output*")))
+    (with-current-buffer buf
+      (special-mode)
+      (let ((inhibit-read-only t))
+        (erase-buffer)
+        (insert (or out "") (or err ""))))
+    (select-window
+     (display-buffer buf '(display-buffer-in-side-window
+                           (side . right) (window-width . 0.4))))
+    (message (if err "Failed, took %.2fs" "Evaluated, took %.2fs") elapsed)))
+
 ;; org mode
 (use-package org
   :hook (org-mode . visual-line-mode)
   :bind (:map org-mode-map
+              ("C-c r" . ud-org-babel-run-to-side)
               ("C-c d h r" . ud-insert-half-ra)
               ("C-c m i"   . ud-insert-inline-math)
               ("C-c m d"   . ud-insert-display-math)
@@ -286,7 +317,18 @@ With several, choose by name."
   ;; play when they finish; a file name is played with afplay on macOS.
   :custom ((org-pretty-entities t)
            (org-agenda-files '("~/Documents/todo.org"))
-           (org-clock-sound (expand-file-name "sounds/bell.wav" user-emacs-directory))))
+           (org-clock-sound (expand-file-name "sounds/bell.wav" user-emacs-directory))
+           ;; The default, `auto', probes for a "python" binary; there is none
+           ;; here, so python blocks silently return an empty result.
+           (org-babel-python-command "python3")
+           ;; Run blocks without asking.  Org's default is to prompt each time.
+           (org-confirm-babel-evaluate nil))
+  ;; C-c C-c in a #+begin_src block runs it and inserts #+RESULTS: below;
+  ;; C-c r shows the output in a side window instead.  Only languages listed
+  ;; here run.
+  :config
+  (org-babel-do-load-languages 'org-babel-load-languages
+                               '((emacs-lisp . t) (python . t) (shell . t))))
 
 ;; One todo file, kept outside the org-roam vault on purpose so it is neither
 ;; a node (C-c n f) nor grepped by C-c n s.  M-S-RET adds a "- [ ] " item,

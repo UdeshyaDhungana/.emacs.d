@@ -165,8 +165,7 @@ Then copy `init.el`, `custom.el`, `AGENTS.md`, the LaunchAgent plist, the
 - Verify claims by evaluating in the running daemon (`emacsclient -e`) rather
   than asserting. They will notice.
 - **At most one config-file backup, ever.** The user does not want `.bak` /
-  `.prev` snapshots of `init.el`, `custom.el`, or anything under `lisp/`
-  accumulating; a pile of `init.el.prev6`..`prev12` got cleaned out on
+  `.prev` snapshots of `init.el` or `custom.el` accumulating; a pile of `init.el.prev6`..`prev12` got cleaned out on
   2026-11-02. If you need a pre-edit snapshot, write it to `init.el.bak`
   (one canonical slot per config file) so the next edit overwrites it --
   never a new suffix per change. Prefer no snapshot at all for small edits.
@@ -176,7 +175,8 @@ Then copy `init.el`, `custom.el`, `AGENTS.md`, the LaunchAgent plist, the
 - **`ud-` is the interactive namespace.** The prefix exists so `M-x ud-TAB`
   lists the user's own commands. Only `(interactive)` functions get it.
   Helpers -- including ones that serve a single command, and major modes or
-  keymaps reachable only from their own buffer -- take their file's namespace
-  with `--` for internals: `cheatsheet--symbols` in `lisp/cheatsheet.el`.
+  keymaps reachable only from their own buffer -- take their section's namespace
+  with `--` for internals: `cheatsheet--symbols` in the cheatsheet section of
+  `init.el`.
   Needing a filter to hide helpers from `M-x` or from `C-c ?` means they were
   misnamed.
