@@ -27,31 +27,25 @@ emacsclient -e '(let ((b (get-file-buffer (expand-file-name "~/.emacs.d/init.el"
 
 ...then edit, then reload. Always read the file back after writing it.
 
-## 1. Native compilation is broken on this machine — two separate switches
+## 1. Native compilation works only with `MACOSX_DEPLOYMENT_TARGET` set
 
-Emacs.app (emacsformacosx) is built `--with-native-comp` and bundles
-`libgccjit`, but **not** the gcc driver binary libgccjit shells out to. Any
-compile fails with:
+Emacs.app bundles `libgccjit`, which on macOS 26+ passes the linker a version
+that does not exist:
 
 ```
 clang: error: invalid version number in '-mmacosx-version-min=18.0'
 libgccjit.so: error: error invoking gcc driver
 ```
 
-Two independent variables must both be nil:
+`init.el` sets `MACOSX_DEPLOYMENT_TARGET` to the running macOS major version
+before turning on `native-comp-jit-compilation` and
+`native-comp-enable-subr-trampolines`. Do not remove that `setenv`. No Homebrew
+`gcc` or `libgccjit` is needed (verified with `PATH=/usr/bin:/bin`).
 
-| variable | what it covers | how it fails |
-|---|---|---|
-| `native-comp-jit-compilation` | compiling `.el` on load | warning spam at startup |
-| `native-comp-enable-subr-trampolines` | shim built when a package **advises a primitive** | **runtime** failure inside the package, long after load |
+If compiles fail again, a package can half-work: a failed trampoline breaks a
+package that advises a primitive (e.g. `markdown-preview-mode`) at runtime.
 
-The second one is the subtle one. `markdown-preview-mode` advises
-`make-network-process`; with trampolines enabled its HTTP server silently
-never starts and the browser just says "unable to connect". Nothing appears
-at load time. If a package mysteriously half-works, suspect this.
-
-To actually *fix* rather than disable: `brew install gcc libgccjit` and flip
-both back to `t`. Not attempted here.
+---
 
 ## 2. Two Emacs installs coexist on purpose
 
@@ -90,7 +84,7 @@ not decoration: launchd and an interactive shell can resolve different
 `$TMPDIR`s, which is the usual cause of "emacsclient can't find the socket".
 Keep both sides in agreement if you move it.
 
-Shell helpers live in `~/.zshrc`: `e`, `et`, `ew`, `ev`, `emacs-daemon`.
+Shell helpers live in `~/.zshrc`: `ev`, `emacs-daemon`; `EDITOR` opens a GUI frame.
 
 **Prefer reloading over restarting.** `launchctl kickstart -k` kills every
 client frame and loses the user's windows:
