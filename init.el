@@ -110,7 +110,7 @@
 (setq package-selected-packages
       '(auctex cdlatex gruvbox-theme markdown-mode markdown-preview-mode
         move-text org-appear org-autolist org-fragtog org-modern org-roam
-        org-roam-ui racket-mode ultra-scroll))
+        org-roam-ui ultra-scroll))
 
 ;; smooth scrolling
 (use-package ultra-scroll
@@ -139,14 +139,6 @@
 (use-package markdown-preview-mode
   :after markdown-mode
   :bind (:map markdown-mode-map ("C-c C-c v" . markdown-preview-mode)))
-
-;; Common Lisp
-(use-package slime
-  ;; :init, not :custom, or slime overwrites the value on load.
-  :init
-  (setq inferior-lisp-program "/opt/homebrew/bin/sbcl")
-  :config
-  (slime-setup '(slime-fancy)))
 
 ;; Needs `brew install libvterm'.  C-c C-t: copy mode.
 (use-package vterm
@@ -219,10 +211,10 @@ With several, choose by name."
   (backward-char 3))
 
 (defun ud-insert-display-math ()
-  "Insert \\[ \\] with point in the middle."
+  "Insert \\[ and \\] on separate lines, with point on the empty line between."
   (interactive)
-  (insert "\\[  \\]")
-  (backward-char 3))
+  (insert "\\[\n\n\\]")
+  (forward-line -1))
 
 (defun ud-org-babel-run-to-side ()
   "Run the src block at point and show its output in a side window."
@@ -264,13 +256,24 @@ With several, choose by name."
            (org-agenda-files '("~/Documents/todos.org"
                                "~/Documents/cannonical.org"
                                "~/Documents/org-roam/daily"))
+;; Swapped from the defaults: t is the agenda plus every TODO, n is only the TODOs.
+           (org-agenda-custom-commands
+            '(("t" "Agenda and all TODOs" ((agenda "") (alltodo "")))
+              ("n" "All TODOs" alltodo "")))
            (org-clock-sound (expand-file-name "sounds/bell.wav" user-emacs-directory))
 ;; "auto" looks for "python", which is not installed.
            (org-babel-python-command "python3")
-           (org-confirm-babel-evaluate nil))
+           (org-confirm-babel-evaluate nil)
+;; A :DIR: line in a note's top drawer then covers every heading in it, so
+;; attaching (or yank-media) never gives a heading an :ID: and a node of its own.
+           (org-use-property-inheritance '("DIR")))
   :config
   (org-babel-do-load-languages 'org-babel-load-languages
                                '((emacs-lisp . t) (python . t) (shell . t))))
+
+;; 2cm margins on every LaTeX/PDF export, so notes need no #+latex_header.
+(with-eval-after-load 'ox-latex
+  (add-to-list 'org-latex-packages-alist '("margin=2cm" "geometry")))
 
 ;; Kept outside the org-roam vault.
 (defun ud-org-todo ()
@@ -371,7 +374,13 @@ With several, choose by name."
                (if sources (format " -- %d broken link(s)" (length sources)) "")))))
 
 (use-package org-roam
-  :custom (org-roam-directory (file-truename "~/Documents/org-roam"))
+  :custom ((org-roam-directory (file-truename "~/Documents/org-roam"))
+;; Every new note gets its own attachment folder, data/<title-slug>.
+           (org-roam-capture-templates
+            '(("d" "default" plain "%?"
+               :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                                  ":PROPERTIES:\n:DIR:      data/${slug}\n:END:\n#+title: ${title}\n")
+               :unnarrowed t))))
   :bind (("C-c n j" . org-roam-dailies-goto-today)
          ("C-c n f" . org-roam-node-find)
          ("C-c n i" . org-roam-node-insert)

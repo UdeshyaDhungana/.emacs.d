@@ -128,21 +128,15 @@ true so it does not leave a second Dock icon. Icon came from a webp via
 - **org-roam**: vault at `~/Documents/org-roam` (plain convention, nothing
   requires `~/org`). Emacs 31 has `SQLITE3` built in, so no `emacsql-sqlite`
   compilation is needed. After moving files on disk, `M-x org-roam-db-sync`.
-- **Homebrew `brew uninstall` can autoremove unrelated formulae.** Removing
-  `minimal-racket` here also took `llvm@21` + `lld@21` (1.5 GB) as "unneeded".
+- **Homebrew `brew uninstall` can autoremove unrelated formulae.** Once it also
+  took `llvm@21` + `lld@21` (1.5 GB) as "unneeded".
   Check the full output, don't `tail` it.
-- **A stale cask checksum is not necessarily tampering.** `brew install --cask
-  racket` failed on SHA mismatch because upstream rebuilt the 9.3 installer.
-  The correct move is to verify against the vendor's published checksum
-  (racket-lang.org lists SHA256 per installer) and install from the verified
-  download — not to force Homebrew past the check.
 
 ## 8. Reproducing on a fresh machine
 
 ```sh
 brew install --cask emacs-app          # GUI build (Cmd remapping needs NS)
 brew install emacs pandoc              # terminal emacs + markdown rendering
-# optional: brew install --cask racket ; raco pkg install --auto sicp
 ```
 
 Then copy `init.el`, `custom.el`, `AGENTS.md`, the LaunchAgent plist, the
