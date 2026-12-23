@@ -120,25 +120,6 @@
 (use-package move-text
   :config (move-text-default-bindings))
 
-;; Needs `brew install libvterm'.  C-c C-t: copy mode.
-(use-package vterm
-  :custom (vterm-always-compile-module t))
-
-(defun ud-vt ()
-  "Switch to a vterm buffer, creating one if there is none.
-With several, choose by name."
-  (interactive)
-  (let ((bufs (seq-filter (lambda (b)
-                            (eq (buffer-local-value 'major-mode b) 'vterm-mode))
-                          (buffer-list))))
-    (pcase (length bufs)
-      (0 (vterm))
-      (1 (switch-to-buffer (car bufs)))
-      (_ (switch-to-buffer
-          (completing-read "vterm: " (mapcar #'buffer-name bufs) nil t))))))
-
-(global-set-key (kbd "C-c v") #'ud-vt)
-
 (defun ud-reload-config ()
   "Re-evaluate init.el in the running Emacs."
   (interactive)
