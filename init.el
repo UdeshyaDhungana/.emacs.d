@@ -120,6 +120,12 @@
 (use-package move-text
   :config (move-text-default-bindings))
 
+;; M-x eat opens a terminal.  C-c C-j: line mode (Emacs keys), C-c C-k: char mode.
+(use-package eat
+  ;; Programs draw backspace/cursor moves correctly for a stock xterm, which
+  ;; the custom eat-truecolor terminfo entry did not get right here.
+  :custom (eat-term-name "xterm-256color"))
+
 (defun ud-reload-config ()
   "Re-evaluate init.el in the running Emacs."
   (interactive)
@@ -274,8 +280,10 @@
   (interactive "sSearch notes: ")
   (require 'org-roam)
   (let ((default-directory org-roam-directory))
-    (grep (format "rg --line-number --with-filename --no-heading --smart-case --color=never %s"
-                  (shell-quote-argument regexp)))))
+    ;; `grep' only displays its buffer; pop-to-buffer also moves point there.
+    (pop-to-buffer
+     (grep (format "rg --line-number --with-filename --no-heading --smart-case --color=never %s"
+                   (shell-quote-argument regexp))))))
 
 (defun ud-org-roam-delete-note ()
   "Delete the file of a note chosen by title, after showing its backlinks."

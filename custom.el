@@ -26,7 +26,7 @@
      "ec717a4698b3fa398eb7f8214adba47d4f51bab42c3925ba0ffe3abc5f82712a"
      default))
  '(package-selected-packages
-   '(auctex cdlatex gruvbox-theme markdown-mode markdown-preview-mode
+   '(auctex cdlatex eat gruvbox-theme markdown-mode markdown-preview-mode
             move-text org-appear org-autolist org-fragtog org-modern
             org-roam org-roam-ui ultra-scroll))
  '(smtpmail-smtp-server "smtp.gmail.com")
