@@ -54,6 +54,10 @@
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file t)
 (setopt display-line-numbers-width-start t)
+;; Man pages open in a window to the right instead of replacing the current one.
+(add-to-list 'display-buffer-alist
+             '("\\*Man " (display-buffer-reuse-window display-buffer-in-direction)
+               (direction . right)))
 ;; C-s past the last match wraps to the top at once instead of needing a second C-s.
 (setopt isearch-wrap-pause 'no-ding)
 ;; With text selected, C-s/C-r start with that text as the search string.
