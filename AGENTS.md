@@ -139,9 +139,11 @@ brew install --cask emacs-app          # GUI build (Cmd remapping needs NS)
 brew install emacs pandoc              # terminal emacs + markdown rendering
 ```
 
-Then copy `init.el`, `custom.el`, `AGENTS.md`, the LaunchAgent plist, the
-`~/.zshrc` emacs block, and `~/Documents/org-roam`. Packages self-install via
-`use-package-always-ensure` on first start. Load the agent with
+Then clone this repo to `~/.emacs.d` and copy the LaunchAgent plist, the
+`~/.zshrc` emacs block, and `~/Documents/org-roam`. `custom.el` is
+per-machine and gitignored; Emacs creates it on first save. Packages
+self-install via `use-package-always-ensure` on first start, which works only
+because `init.el` requires `use-package-ensure` first. Load the agent with
 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/gnu.emacs.daemon.plist`.
 
 ## 9. Working style the user expects
