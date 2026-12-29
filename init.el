@@ -53,47 +53,8 @@
 (setq-default indent-tabs-mode nil tab-width 8)
 ;; Follow each project's .editorconfig (tabs or spaces, indent size).
 (editorconfig-mode 1)
-;; .editorconfig cannot describe brace placement; util-linux uses kernel style.
-(dir-locals-set-class-variables 'util-linux '((c-mode . ((c-file-style . "linux")))))
-(dir-locals-set-directory-class "~/Desktop/util-linux/" 'util-linux)
-;; M-. needs clangd here; it reads compile_commands.json from the project root.
-(add-hook 'c-mode-hook #'eglot-ensure)
-;; clangd reformats on RET in LLVM style; let C mode indent instead.
-(setq eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
-;; gdb: show source, variables, stack and breakpoints together.
-(setq gdb-many-windows t
-      gdb-show-main t
-      gdb-restore-window-configuration-after-quit t)
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file t)
-
-;;; GNUs (Feed reader + Mail sender)
-;; Dev mailing lists only, read through Gmane.
-(setq gnus-select-method '(nntp "news.gmane.io"))
-;; Subscribe on startup so a fresh machine gets the same groups.
-(add-hook 'gnus-started-hook
-          (lambda ()
-            (dolist (group '("gmane.comp.gnu.coreutils.general"))
-              ;; Skip known groups: this command toggles, so it would unsubscribe them.
-              (unless (gnus-group-entry group)
-                (gnus-group-unsubscribe-group group)))))
-;; Open at the latest N messages instead of asking how many; / o loads older ones.
-(setq gnus-parameters
-      '(("coreutils" (display . 100))))
-;; Show these groups even when everything in them is read.
-(setq gnus-permanently-visible-groups "coreutils")
-;; Threads with the latest activity on top.
-(setq gnus-thread-sort-functions '(gnus-thread-sort-by-most-recent-number))
-;; Send dev mail through Gmail.  Below custom.el, which sets port 25.
-(setq user-full-name "Udeshya Dhungana"
-      user-mail-address "udeshyadhungana1@gmail.com"
-      send-mail-function #'smtpmail-send-it
-      message-send-mail-function #'smtpmail-send-it
-      smtpmail-smtp-server "smtp.gmail.com"
-      smtpmail-smtp-service 587
-      smtpmail-stream-type 'starttls)
-
-
 (setopt display-line-numbers-width-start t)
 
 ;; C-s past the last match wraps to the top at once instead of needing a second C-s.
@@ -121,6 +82,45 @@
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 
+;;; GNUs (Feed reader + Mail sender)
+;; Dev mailing lists only, read through Gmane.
+(setq gnus-select-method '(nntp "news.gmane.io"))
+;; Subscribe on startup so a fresh machine gets the same groups.
+(add-hook 'gnus-started-hook
+          (lambda ()
+            (dolist (group '("gmane.comp.gnu.coreutils.general"))
+              ;; Skip known groups: this command toggles, so it would unsubscribe them.
+              (unless (gnus-group-entry group)
+                (gnus-group-unsubscribe-group group)))))
+;; Open at the latest N messages instead of asking how many; / o loads older ones.
+(setq gnus-parameters
+      '(("coreutils" (display . 100))))
+;; Show these groups even when everything in them is read.
+(setq gnus-permanently-visible-groups "coreutils")
+;; Threads with the latest activity on top.
+(setq gnus-thread-sort-functions '(gnus-thread-sort-by-most-recent-number))
+;; Send dev mail through Gmail.  Below custom.el, which sets port 25.
+(setq user-full-name "Udeshya Dhungana"
+      user-mail-address "udeshyadhungana1@gmail.com"
+      send-mail-function #'smtpmail-send-it
+      message-send-mail-function #'smtpmail-send-it
+      smtpmail-smtp-server "smtp.gmail.com"
+      smtpmail-smtp-service 587
+      smtpmail-stream-type 'starttls)
+
+;;; C programming
+;; .editorconfig cannot describe brace placement; util-linux uses kernel style.
+(dir-locals-set-class-variables 'util-linux '((c-mode . ((c-file-style . "linux")))))
+(dir-locals-set-directory-class "~/Desktop/util-linux/" 'util-linux)
+;; M-. needs clangd here; it reads compile_commands.json from the project root.
+(add-hook 'c-mode-hook #'eglot-ensure)
+;; clangd reformats on RET in LLVM style; let C mode indent instead.
+(setq eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
+;; gdb: show source, variables, stack and breakpoints together.
+(setq gdb-many-windows t
+      gdb-show-main t
+      gdb-restore-window-configuration-after-quit t)
+
 ;;----- ud-custom functions----
 (defun ud-initel ()
   (interactive)
@@ -144,6 +144,8 @@
 
 (require 'package)
 (unless package-archive-contents (package-refresh-contents))
+;; :ensure only exists once this is loaded; without it nothing auto-installs.
+(require 'use-package-ensure)
 (setq use-package-always-ensure t)
 (setq package-selected-packages
       '(auctex cdlatex gruvbox-theme markdown-mode markdown-preview-mode
