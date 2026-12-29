@@ -32,7 +32,7 @@
 ;; maximized, not fullscreen, so it stays on the current Space.
 (add-to-list 'default-frame-alist '(fullscreen . maximized))
 (add-to-list 'default-frame-alist '(vertical-scroll-bars . right))
-(setf (alist-get 'font default-frame-alist) "Monaco-20")
+(setf (alist-get 'font default-frame-alist) "Monaco-18")
 
 (setq inhibit-startup-screen t
       ring-bell-function 'ignore
@@ -40,7 +40,7 @@
       auto-save-file-name-transforms
       `((".*" ,(expand-file-name "auto-save/" user-emacs-directory) t)))
 
-(menu-bar-mode 1)
+(menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
 (column-number-mode 1)
@@ -50,14 +50,52 @@
 (show-paren-mode 1)
 (savehist-mode 1)
 (fido-vertical-mode 1)
-(setq-default indent-tabs-mode nil tab-width 4)
+(setq-default indent-tabs-mode nil tab-width 8)
+;; Follow each project's .editorconfig (tabs or spaces, indent size).
+(editorconfig-mode 1)
+;; .editorconfig cannot describe brace placement; util-linux uses kernel style.
+(dir-locals-set-class-variables 'util-linux '((c-mode . ((c-file-style . "linux")))))
+(dir-locals-set-directory-class "~/Desktop/util-linux/" 'util-linux)
+;; M-. needs clangd here; it reads compile_commands.json from the project root.
+(add-hook 'c-mode-hook #'eglot-ensure)
+;; clangd reformats on RET in LLVM style; let C mode indent instead.
+(setq eglot-ignored-server-capabilities '(:documentOnTypeFormattingProvider))
+;; gdb: show source, variables, stack and breakpoints together.
+(setq gdb-many-windows t
+      gdb-show-main t
+      gdb-restore-window-configuration-after-quit t)
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file t)
+
+;;; GNUs (Feed reader + Mail sender)
+;; Dev mailing lists only, read through Gmane.
+(setq gnus-select-method '(nntp "news.gmane.io"))
+;; Subscribe on startup so a fresh machine gets the same groups.
+(add-hook 'gnus-started-hook
+          (lambda ()
+            (dolist (group '("gmane.comp.gnu.coreutils.general"))
+              ;; Skip known groups: this command toggles, so it would unsubscribe them.
+              (unless (gnus-group-entry group)
+                (gnus-group-unsubscribe-group group)))))
+;; Open at the latest N messages instead of asking how many; / o loads older ones.
+(setq gnus-parameters
+      '(("coreutils" (display . 100))))
+;; Show these groups even when everything in them is read.
+(setq gnus-permanently-visible-groups "coreutils")
+;; Threads with the latest activity on top.
+(setq gnus-thread-sort-functions '(gnus-thread-sort-by-most-recent-number))
+;; Send dev mail through Gmail.  Below custom.el, which sets port 25.
+(setq user-full-name "Udeshya Dhungana"
+      user-mail-address "udeshyadhungana1@gmail.com"
+      send-mail-function #'smtpmail-send-it
+      message-send-mail-function #'smtpmail-send-it
+      smtpmail-smtp-server "smtp.gmail.com"
+      smtpmail-smtp-service 587
+      smtpmail-stream-type 'starttls)
+
+
 (setopt display-line-numbers-width-start t)
-;; Man pages open in a window to the right instead of replacing the current one.
-(add-to-list 'display-buffer-alist
-             '("\\*Man " (display-buffer-reuse-window display-buffer-in-direction)
-               (direction . right)))
+
 ;; C-s past the last match wraps to the top at once instead of needing a second C-s.
 (setopt isearch-wrap-pause 'no-ding)
 ;; With text selected, C-s/C-r start with that text as the search string.
